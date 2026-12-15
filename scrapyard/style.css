@@ -1,0 +1,240 @@
+/* Scrapyard Conveyor Game styles — plain CSS, no build step. Fonts fall back to system stacks if Archivo / IBM Plex Mono are not installed. */
+/* Minimal reset (what the old Tailwind preflight provided). */
+h1,h2,h3,h4,p,ul,ol,figure{margin:0}ul,ol{padding:0;list-style:none}img,canvas{max-width:100%}button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0}
+
+
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --text: #1c1c1e;
+  --dim: #6b7280;
+  --border: #e5e7eb;
+  --accent: #0f766e;
+  --on-accent: #ffffff;
+  --radius: 12px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --text: #f0f0f0;
+    --dim: #9ca3af;
+    --border: #2d2d2d;
+    --accent: #2dd4bf;
+    --on-accent: #042f2e;
+  }
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
+
+/* ---- Scrapyard prototype styles, verbatim ---- */
+:root{
+  --bg:#f3efe6; --panel:#fffdf6; --panel2:#efe8d6; --ink:#22201b; --muted:#6d675a; --line:#d8cfb8;
+  --rust:#c2531f; --rust-d:#9a3f14; --teal:#147a72; --amber:#e9a426; --green:#4a7c3a; --red:#b3362b;
+  --shadow:0 10px 30px rgba(60,45,20,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171512; --panel:#23201b; --panel2:#2c2822; --ink:#f0ead9; --muted:#b3ab97; --line:#453f33; --shadow:0 10px 30px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;}
+button,[role="button"],select,input{min-height:36px}
+button{font-family:inherit;cursor:pointer}
+html,body{height:100%}
+body{overflow:hidden}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* The game is the page: a slim HUD bar, the yard filling everything left,
+   and the old side panels as overlay menus inside the game screen. */
+.wrap{height:100dvh;display:flex;flex-direction:column;position:relative;background:#211b13;overflow:hidden}
+.gamebar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--bg);border-bottom:1.5px solid var(--line);padding:calc(7px + env(safe-area-inset-top, 0px)) 10px 7px;z-index:40;flex:none}
+.hud{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:5px 9px;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;min-height:36px;height:36px;color:var(--ink);flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Fixed HUD row: every chip reserves the width of its longest possible
+   content up front, so picking up scrap, banking it, earning money, or
+   switching tools can never widen a chip, push or wrap the menu buttons,
+   or shift the yard. Tray is sized for the worst case — a full mixed
+   stack ("5 / 5 · 2×🔩 1×🛞 1×⚙️ 1×⛓️"), not just "5×🔩"; banked for
+   three digits a side, money for five, the tool for "Build: Erase".
+   Whether the bar wraps then depends only on the window width. */
+.chip.money{width:94px}
+.chip.banked{width:182px}
+.chip.refined{width:128px}
+.ingot-icon{display:inline-block;width:18px;height:10px;flex:none;background:linear-gradient(#eef7f7 0 30%,#b9cbd4 30% 65%,#6f8796 65%);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:inset 0 -2px #147a72}
+.chip.herbs{width:116px}
+.chip.carry{width:310px}
+#toolChip{width:170px}
+#btnCheat{width:112px;justify-content:center;letter-spacing:.04em}
+#btnCheat.on{background:var(--rust-d);border-color:var(--rust-d);color:#fff}
+.mode-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.menu-btn,.gamebar .btn{flex:none;white-space:nowrap;height:36px}
+#btnFs{width:162px} /* "Fullscreen" and "Exit" take the same space */
+.chip b{color:var(--rust)}
+.chip.money b{color:var(--green)}
+.chip.carry{border-color:var(--rust)}
+.chip.carry.full{background:var(--amber);border-color:#8a5f00;color:#231a00}
+.chip.carry.full b{color:#231a00}
+button.chip{cursor:pointer}
+button.chip:hover{border-color:var(--rust)}
+#toolChip.building{background:var(--amber);border-color:#8a5f00;color:#231a00}
+#toolChip.building b{color:#231a00}
+.menu-buttons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+.menu-btn{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:6px 9px;font-weight:800;font-size:13px}
+.menu-btn:hover{border-color:var(--rust)}
+.menu-btn.sel{background:var(--amber);border-color:#8a5f00;color:#231a00}
+.menu-btn .key{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;opacity:.6}
+.gamebar .btn{padding:6px 10px}
+.controls-grid .drop-pad{grid-column:1/4;font-size:13px;height:42px}
+.controls-grid button:disabled{opacity:.38;cursor:not-allowed}
+#stageCol{flex:1;min-height:0;min-width:0;position:relative;display:grid;place-items:center;padding:8px}
+.stage{background:#8a7a56;border:3px solid #14100a;border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.45);position:relative}
+canvas{display:block;touch-action:none;image-rendering:pixelated}
+canvas:focus{outline:none}
+canvas:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+/* Overlay menu drawer — one panel at a time, yard still live behind it */
+.drawer{position:absolute;z-index:30;top:10px;right:10px;bottom:10px;width:min(392px,calc(100% - 20px));background:var(--panel);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow-y:auto;overscroll-behavior:contain}
+.drawer[hidden],.menu-panel[hidden]{display:none}
+.drawer-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--panel);border-bottom:1.5px solid var(--line)}
+.drawer-head h2{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--rust)}
+.close-btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;width:36px;height:36px;font-size:17px;font-weight:900;line-height:1;flex:none}
+.drawer .panel{border:0;box-shadow:none;margin:0;border-radius:0;background:transparent}
+.panel h2.subhead{margin-top:18px}
+.tools button:disabled{opacity:.45;cursor:not-allowed}
+/* Persistent build palette: choosing a build tool does not send you back
+   to the drawer after every placement. It stays in the game screen until
+   Done, Esc, or Hand ends build mode on purpose. */
+.build-bar{position:absolute;z-index:29;left:50%;transform:translateX(-50%);bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;width:max-content;max-width:calc(100% - 16px);background:color-mix(in srgb,var(--panel) 96%,transparent);border:1.5px solid var(--line);border-radius:13px;box-shadow:0 14px 36px rgba(0,0,0,.42);padding:6px}
+.build-bar[hidden]{display:none}
+.build-mode-label{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);padding:0 3px 0 5px}
+.build-bar button{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:6px 9px;font-weight:800;font-size:13px;white-space:nowrap}
+.build-bar button:hover{border-color:var(--rust)}
+.build-bar button.sel{background:var(--amber);border-color:#8a5f00;color:#231a00}
+.build-bar button:disabled{opacity:.42;cursor:not-allowed}
+.build-bar .done{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.build-hint{width:158px;flex:none;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+@media(max-width:760px){.wrap.building .toast{bottom:118px}.build-hint,.build-mode-label{display:none}.build-bar{gap:5px;padding:5px}.build-bar button{font-size:12.5px;padding:6px 7px}}
+@media(max-width:480px){.build-bar .pxi{display:none}.build-bar button{gap:0;padding:6px 8px}}
+.touch-controls{display:none;flex:none;background:var(--bg);border-top:1.5px solid var(--line);padding:8px 12px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+.touch-controls .controls-grid{margin:0 auto}
+@media(pointer:coarse),(max-width:900px){.touch-controls{display:block}}
+/* Fullscreen (real API on the game container, or the fill-the-window
+   fallback when the embedding frame refuses): no panels in the way, the
+   HUD floats over the top of the yard, and the canvas takes the screen. */
+.wrap.fs-fallback{position:fixed;inset:0;z-index:60;height:100dvh}
+@media(min-width:901px){
+  .wrap.is-fs .gamebar{position:absolute;top:0;left:0;right:0;background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .wrap.is-fs #stageCol{padding:0}
+  .wrap.is-fs .stage{border:0;border-radius:0;box-shadow:none}
+  .wrap.is-fs .drawer{top:calc(var(--bar-h,54px) + 10px)}
+}
+@media(max-width:900px){
+  .gamebar{gap:5px 6px;padding-left:8px;padding-right:8px}
+  .chip{font-size:12px;padding:5px 7px}
+  .chip.money{width:86px}.chip.banked{width:166px}.chip.refined{width:116px}.chip.herbs{width:106px}#toolChip{width:156px}#btnCheat{width:104px}
+  .chip.carry{width:286px} /* same worst cases at the smaller font; tray still fits a 320px screen */
+  .menu-buttons{margin-left:0}
+  .menu-btn{font-size:12.5px;padding:6px 7px}
+  .menu-btn .key{display:none}
+  #stageCol{padding:6px}
+  .drawer{top:8px;right:8px;bottom:8px;width:calc(100% - 16px)}
+  .controls-grid{grid-template-columns:repeat(3,56px)}
+}
+/* Short landscape touch screens: the pad floats over the yard instead of
+   stealing half its height. */
+@media(max-height:560px) and (pointer:coarse){
+  .touch-controls{position:absolute;left:8px;bottom:calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));z-index:25;background:transparent;border:0;padding:0}
+  .touch-controls .controls-grid{grid-template-columns:repeat(3,44px);gap:5px}
+  .touch-controls .controls-grid button{height:40px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
+  .touch-controls .controls-grid .drop-pad{height:36px}
+}
+.pxi{display:inline-block;width:16px;height:16px;flex:none;vertical-align:-3px;image-rendering:pixelated;background-repeat:no-repeat}
+.toast{position:absolute;left:10px;bottom:10px;right:10px;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.wrap.building .toast{bottom:68px} /* clear of the build palette */
+.toast div{background:rgba(20,18,14,.88);color:#ffeec2;padding:7px 11px;border-radius:8px;font-size:13px;font-weight:700;animation:fade 3.4s forwards}
+@keyframes fade{0%{opacity:0;transform:translateY(6px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.panel h2{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--rust)}
+.panel p{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0 0 8px}
+.obj{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.obj li{display:flex;gap:9px;font-size:13.5px;line-height:1.35;padding:8px 9px;border-radius:9px;background:var(--panel2)}
+.obj li .box{flex:none;width:20px;height:20px;border:2px solid var(--muted);border-radius:6px;display:grid;place-items:center;font-size:13px;color:#fff}
+.obj li.done{opacity:.62}.obj li.done .box{background:var(--green);border-color:var(--green)}
+.obj li.active{outline:2px solid var(--amber)}
+.shop{display:grid;gap:8px}
+.item{border:1.5px solid var(--line);border-radius:11px;padding:10px;background:var(--panel)}
+.item h3{margin:0 0 3px;font-size:14.5px}
+.item p{margin:0 0 8px;font-size:12.5px}
+.item .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:9px;padding:7px 13px;font-weight:800;font-size:13px}
+.btn.alt{background:var(--panel);color:var(--ink)}
+.btn.rust{background:var(--rust);border-color:var(--rust-d);color:#fff}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.sel{background:var(--amber);border-color:#8a5f00;color:#231a00}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools button{border:1.5px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 8px;font-weight:800;font-size:13px;color:var(--ink)}
+.tools button.sel{background:var(--amber);border-color:#8a5f00;color:#231a00}
+input[type=range]{width:100%;accent-color:var(--rust)}
+.kbd{font-family:"IBM Plex Mono",monospace;background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:12px}
+.controls-grid{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin-top:8px}
+.controls-grid button{height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel2);font-size:18px;font-weight:900;color:var(--ink)}
+.controls-grid .sp{visibility:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend span{font-size:12px;font-weight:700;background:var(--panel2);border-radius:20px;padding:5px 9px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.queue{display:flex;gap:7px;flex-wrap:wrap}
+.cust{border:1.5px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 9px;font-size:12.5px;font-weight:700}
+.cust em{display:block;font-style:normal;color:var(--muted);font-weight:600;font-size:11.5px}
+.stock{display:flex;gap:8px}
+.stock div{flex:1;text-align:center;background:var(--panel2);border-radius:10px;padding:8px}
+.stock b{display:block;font-size:20px}
+/* Splitter filter card — the canvas status cards' family, but with real
+   controls, because a splitter has to be set, not just read. */
+.splitter-card{position:absolute;z-index:32;width:296px;max-width:calc(100% - 8px);background:rgba(14,13,10,.96);border:1px solid rgba(255,233,168,.38);border-radius:9px;box-shadow:0 14px 36px rgba(0,0,0,.5);color:#fff3d6;padding:10px 11px 11px;font-size:12.5px}
+.splitter-card[hidden]{display:none}
+.sc-head{display:flex;align-items:center;gap:7px}
+.sc-head b{font-size:11px;letter-spacing:.1em;font-weight:900}
+.sc-dot{width:7px;height:7px;background:#e9a426;flex:none}
+.sc-close{margin-left:auto;width:30px;height:30px;min-height:30px;border:1px solid rgba(255,233,168,.35);background:#2b261d;color:#fff3d6;border-radius:7px;font-size:16px;font-weight:900;line-height:1}
+.sc-flow{margin:5px 0 9px;color:#b3a88f;font-size:11.5px;font-weight:600}
+.sc-row{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.sc-side{width:54px;flex:none;font-weight:800;font-size:12px}
+.sc-side em{display:block;font-style:normal;color:#b3a88f;font-size:10.5px;font-weight:600}
+.splitter-card select{min-height:36px;background:#2b261d;color:#fff3d6;border:1px solid rgba(255,233,168,.35);border-radius:7px;font-family:inherit;font-size:12.5px;font-weight:700;padding:4px 5px;min-width:0}
+.splitter-card select[data-field="item"]{flex:1}
+.splitter-card select[data-field="mode"]{width:82px;flex:none}
+.splitter-card select:disabled{opacity:.38}
+.sc-overflow{display:flex;gap:8px;align-items:flex-start;margin:9px 0 2px;cursor:pointer;line-height:1.35;color:#e6dcc2}
+.sc-overflow input{width:18px;height:18px;min-height:18px;accent-color:#e9a426;flex:none;margin-top:1px}
+.sc-status{margin:8px 0;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;color:#b3a88f;line-height:1.4}
+.sc-status.jammed{color:#ff8a7a}
+.sc-actions{display:flex;gap:7px}
+.sc-actions button{flex:1;border:1.5px solid rgba(255,233,168,.35);background:#2b261d;color:#fff3d6;border-radius:8px;padding:6px 8px;font-weight:800;font-size:12.5px;min-height:36px}
+.sc-actions button:hover{border-color:#e9a426}
+.sc-actions button:disabled{opacity:.38;cursor:not-allowed}
+/* Storage withdraw card — same black window, rows you pick yourself. */
+.storage-rows{display:grid;gap:5px;margin-bottom:8px}
+.storage-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid rgba(255,233,168,.22);background:#2b261d;color:#fff3d6;border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:700;min-height:38px}
+.storage-row:hover{border-color:#e9a426}
+.storage-row.sel{background:#e9a426;border-color:#e9a426;color:#231a00}
+.storage-num{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:700;opacity:.65;flex:none}
+.storage-name{flex:1;min-width:0}
+.storage-count{font-family:"IBM Plex Mono",monospace;font-weight:700;flex:none}
+.storage-load{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:700;opacity:.7;flex:none}
+.storage-metal{margin:2px 0 0;color:#b3a88f;font-size:11.5px;font-weight:600}
+.storage-hint{margin:8px 0 0;color:#b3a88f;font-size:10.5px;font-weight:600;text-align:center}
+/* A full storage list is taller than a phone-sized yard: scroll inside the
+   stage, with Deposit/Load stuck to the bottom where thumbs can reach. */
+.storage-card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain}
+.storage-card .sc-actions{position:sticky;bottom:0;background:rgba(14,13,10,.97);padding:6px 0 2px}
