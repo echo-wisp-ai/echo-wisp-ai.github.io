@@ -238,3 +238,13 @@ input[type=range]{width:100%;accent-color:var(--rust)}
    stage, with Deposit/Load stuck to the bottom where thumbs can reach. */
 .storage-card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain}
 .storage-card .sc-actions{position:sticky;bottom:0;background:rgba(14,13,10,.97);padding:6px 0 2px}
+
+/* ---- Finite storage (2026-12-15): HUD storage chip + storage-card fill bar.
+   Chip values verified against the living build via artifact inspection
+   (112px desktop / 104px at <=900px, solid red only when full). ---- */
+.chip.storage{width:112px}
+.chip.storage.full{background:#b3362b;border-color:#7c211a;color:#fff}
+.chip.storage.full b{color:#fff}
+@media(max-width:900px){.chip.storage{width:104px;font-size:12px}}
+.storage-fill{height:6px;border-radius:3px;background:rgba(255,233,168,.18);overflow:hidden;margin:2px 0 6px}
+.storage-fill span{display:block;height:100%;background:#e9a426;border-radius:3px}
